@@ -1,0 +1,22 @@
+﻿# Dependencias de Node.js
+node_modules/
+dist/
+
+# Angular
+.angular/
+coverage/
+
+# Logs
+*.log
+
+# Variables de entorno y credenciales
+.env
+*.env
+!.env.example
+
+# Archivos del sistema y VS Code
+.vscode/
+.DS_Store
+
+# Caché de compilación TypeScript
+*.tsbuildinfo

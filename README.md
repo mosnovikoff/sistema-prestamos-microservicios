@@ -123,7 +123,7 @@ USUARIOS_SERVICE_URL=http://localhost:3001
 LIBROS_SERVICE_URL=http://localhost:3002
 ```
 
-- `SUPABASE_URL` debe ser la URL base del proyecto (sin `/rest/v1/` ni barra final).
+- `SUPABASE_URL` debe ser la URL base del proyecto.
 - `SUPABASE_SERVICE_ROLE_KEY` es la clave secreta (`service_role`); solo se usa en el backend.
 - En Docker Compose, `USUARIOS_SERVICE_URL` y `LIBROS_SERVICE_URL` se sobrescriben con los nombres de la red interna (`http://usuarios-service:3001` y `http://libros-service:3002`).
 
@@ -191,6 +191,20 @@ cd frontend
 npm install
 npm start              # http://localhost:4200
 ```
+
+## Despliegue en línea
+
+| Componente         | URL                                                 |
+| ------------------ | --------------------------------------------------- |
+| Frontend (Vercel)  | https://sistema-prestamos-microservicios.vercel.app |
+| Usuarios (Render)  | https://usuarios-service-ni3m.onrender.com          |
+| Libros (Render)    | https://libros-service-usez.onrender.com            |
+| Préstamos (Render) | https://prestamos-service-uhex.onrender.com         |
+
+- El frontend en Vercel se compila con la configuración `nube` de `angular.json` (`environment.prod.ts`), que apunta a las URLs públicas de Render.
+- Los 3 microservicios corren como Web Services de Render (plan Free) y leen sus credenciales desde las variables de entorno configuradas en Render.
+- En Render, `prestamos-service` usa `USUARIOS_SERVICE_URL` y `LIBROS_SERVICE_URL` con las URLs públicas de los otros dos servicios y así se comunican por HTTP.
+- Los servicios Free de Render se suspenden tras 15 minutos sin actividad; la primera petición puede tardar unos 30–60 segundos en responder.
 
 ## Funcionalidades del frontend
 

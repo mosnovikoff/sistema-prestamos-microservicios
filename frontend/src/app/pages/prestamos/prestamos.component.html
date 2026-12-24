@@ -1,0 +1,78 @@
+﻿<h2>Prestamos</h2>
+
+<div class="tarjeta">
+  <h3>Registrar prestamo</h3>
+  <form class="formulario" [formGroup]="formulario" (ngSubmit)="registrar()">
+    <div class="campo">
+      <label for="usuario">Usuario</label>
+      <select id="usuario" formControlName="usuario_id">
+        <option value="" disabled>Selecciona un usuario</option>
+        @for (usuario of usuarios(); track usuario.id) {
+          <option [value]="usuario.id">{{ usuario.nombre }} ({{ usuario.email }})</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label for="libro">Libro disponible</label>
+      <select id="libro" formControlName="libro_id">
+        <option value="" disabled>Selecciona un libro</option>
+        @for (libro of librosDisponibles(); track libro.id) {
+          <option [value]="libro.id">{{ libro.titulo }} - {{ libro.autor }}</option>
+        }
+      </select>
+    </div>
+    <button type="submit" [disabled]="formulario.invalid">Registrar prestamo</button>
+  </form>
+
+  @if (usuarios().length === 0) {
+    <p class="mensaje error">Primero registra al menos un usuario en la pestana Usuarios.</p>
+  }
+  @if (librosDisponibles().length === 0) {
+    <p class="mensaje error">No hay libros disponibles para prestar. Registra uno en la pestana Libros o devuelve uno prestado.</p>
+  }
+
+  @if (error()) { <p class="mensaje error">{{ error() }}</p> }
+  @if (exito()) { <p class="mensaje exito">{{ exito() }}</p> }
+</div>
+
+<div class="tarjeta">
+  <h3>Historial de prestamos</h3>
+  @if (cargando()) {
+    <p class="vacio">Cargando...</p>
+  } @else if (prestamos().length === 0) {
+    <p class="vacio">Aun no hay prestamos registrados.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Libro</th>
+          <th>Fecha</th>
+          <th>Estado</th>
+          <th>Accion</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (prestamo of prestamos(); track prestamo.id) {
+          <tr>
+            <td>{{ nombreUsuario(prestamo.usuario_id) }}</td>
+            <td>{{ tituloLibro(prestamo.libro_id) }}</td>
+            <td>{{ prestamo.fecha_prestamo | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              <span class="etiqueta" [class.activo]="prestamo.estado === 'ACTIVO'" [class.devuelto]="prestamo.estado === 'DEVUELTO'">
+                {{ prestamo.estado }}
+              </span>
+            </td>
+            <td>
+              @if (prestamo.estado === 'ACTIVO') {
+                <button type="button" class="secundario" (click)="devolver(prestamo.id)">Devolver</button>
+              } @else {
+                <span class="vacio">-</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

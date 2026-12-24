@@ -1,0 +1,54 @@
+﻿<h2>Usuarios</h2>
+
+<div class="tarjeta">
+  <h3>Registrar usuario</h3>
+  <form class="formulario" [formGroup]="formulario" (ngSubmit)="registrar()">
+    <div class="campo">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" formControlName="nombre" placeholder="Ej. Ana Perez" />
+    </div>
+    <div class="campo">
+      <label for="email">Email</label>
+      <input id="email" formControlName="email" placeholder="Ej. ana@example.com" />
+    </div>
+    <button type="submit" [disabled]="formulario.invalid">Registrar</button>
+  </form>
+
+  @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+    <p class="mensaje error">El nombre es obligatorio (maximo 100 caracteres).</p>
+  }
+  @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+    <p class="mensaje error">Ingresa un email valido.</p>
+  }
+
+  @if (error()) { <p class="mensaje error">{{ error() }}</p> }
+  @if (exito()) { <p class="mensaje exito">{{ exito() }}</p> }
+</div>
+
+<div class="tarjeta">
+  <h3>Usuarios registrados</h3>
+  @if (cargando()) {
+    <p class="vacio">Cargando...</p>
+  } @else if (usuarios().length === 0) {
+    <p class="vacio">Aun no hay usuarios registrados.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Registrado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (usuario of usuarios(); track usuario.id) {
+          <tr>
+            <td>{{ usuario.nombre }}</td>
+            <td>{{ usuario.email }}</td>
+            <td>{{ usuario.creado_en | date: 'dd/MM/yyyy HH:mm' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

@@ -1,0 +1,54 @@
+﻿<h2>Libros</h2>
+
+<div class="tarjeta">
+  <h3>Registrar libro</h3>
+  <form class="formulario" [formGroup]="formulario" (ngSubmit)="registrar()">
+    <div class="campo">
+      <label for="titulo">Titulo</label>
+      <input id="titulo" formControlName="titulo" placeholder="Ej. Cien anios de soledad" />
+    </div>
+    <div class="campo">
+      <label for="autor">Autor</label>
+      <input id="autor" formControlName="autor" placeholder="Ej. Gabriel Garcia Marquez" />
+    </div>
+    <button type="submit" [disabled]="formulario.invalid">Registrar</button>
+  </form>
+
+  @if (formulario.controls.titulo.touched && formulario.controls.titulo.invalid) {
+    <p class="mensaje error">El titulo es obligatorio (maximo 150 caracteres).</p>
+  }
+  @if (formulario.controls.autor.touched && formulario.controls.autor.invalid) {
+    <p class="mensaje error">El autor es obligatorio (maximo 100 caracteres).</p>
+  }
+
+  @if (error()) { <p class="mensaje error">{{ error() }}</p> }
+  @if (exito()) { <p class="mensaje exito">{{ exito() }}</p> }
+</div>
+
+<div class="tarjeta">
+  <h3>Libros disponibles</h3>
+  @if (cargando()) {
+    <p class="vacio">Cargando...</p>
+  } @else if (libros().length === 0) {
+    <p class="vacio">No hay libros disponibles.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Titulo</th>
+          <th>Autor</th>
+          <th>Registrado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (libro of libros(); track libro.id) {
+          <tr>
+            <td>{{ libro.titulo }}</td>
+            <td>{{ libro.autor }}</td>
+            <td>{{ libro.creado_en | date: 'dd/MM/yyyy HH:mm' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

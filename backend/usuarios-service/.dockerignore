@@ -1,0 +1,7 @@
+﻿# No copiar artefactos locales ni credenciales a la imagen
+node_modules
+dist
+*.tsbuildinfo
+.env
+.git
+*.log

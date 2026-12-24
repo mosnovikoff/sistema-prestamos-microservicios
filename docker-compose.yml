@@ -1,0 +1,45 @@
+﻿# Orquestacion de los 3 microservicios y el frontend.
+# Supabase es un servicio en la nube: no hay contenedor de base de datos.
+services:
+  usuarios-service:
+    build: ./backend/usuarios-service
+    container_name: usuarios-service
+    ports:
+      - "3001:3001"
+    env_file:
+      - ./backend/usuarios-service/.env
+    restart: unless-stopped
+
+  libros-service:
+    build: ./backend/libros-service
+    container_name: libros-service
+    ports:
+      - "3002:3002"
+    env_file:
+      - ./backend/libros-service/.env
+    restart: unless-stopped
+
+  prestamos-service:
+    build: ./backend/prestamos-service
+    container_name: prestamos-service
+    ports:
+      - "3003:3003"
+    env_file:
+      - ./backend/prestamos-service/.env
+    environment:
+      # En la red interna de Docker se resuelven por nombre de servicio
+      USUARIOS_SERVICE_URL: http://usuarios-service:3001
+      LIBROS_SERVICE_URL: http://libros-service:3002
+    depends_on:
+      - usuarios-service
+      - libros-service
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - prestamos-service
+    restart: unless-stopped
